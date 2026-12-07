@@ -226,3 +226,28 @@ Voici l'approche que nous comptons entreprendre pour approfondir nos connaissanc
 5. **Explorer les cas d'utilisation réels.** Les deux LLM proposent une variété d'artistes, comme Alex McLean, Felix Roos, Alexandra Cárdenas et DJ_Dave. Nous allons également nous renseigner sur des mouvements comme l'Algorave, des initiatives pédagogiques comme *Teaching Strudel to Young Girls* et vérifier si des projets, notamment dans le domaine des jeux vidéo, utilisent Strudel dans leur développement.
 
 6. **Synthétiser les connaissances.** Une fois les recherches et les vérifications effectuées, nous serons en mesure de sélectionner les informations pertinentes pour préparer les notes de cours et l'atelier.
+
+## 6. Sources utiles
+
+Pour la composition de nos notes de cours ainsi que de notre atelier pédagogique, nous avons parcourru et sélectionner les documentations que nous avons trouvées les plus pertinentes. La documentation officielle de Strudel est une excellentes référence au niveau de la source pivot, la syntaxe et les patterns. Le manuel technique et la publication scientifiques de Roos et McLean vont pouvoir nous servir de base pour comprendre les choix architecturaux, la transformation du code et des fondements theoriques. Les documentations techniques du Web Audio API et celui vont pouvoir être utilisés pour comprendre le travail conjoint de ces deux outils pour pouvoir fournir à Strudel une sortie de son qui correspond au code entre dans son REPL. Finalement, la documentation officielle de Hydra et l'onglet correspondant à Hydra dans la page "Learn" de Strudel vont pouvoir introduire les vfx au live coding qui est surtout utilisé dans la production tel que des videos, concert live ou Algorave.
+
+**Liens vers la documentation**
+
+- https://strudel.cc/technical-manual/repl
+- https://zenodo.org/records/7842142
+- https://developer.mozilla.org/fr/docs/Web/API/Web_Audio_API
+- https://www.npmjs.com/package/superdough
+- https://hydra.ojack.xyz/docs/
+- https://strudel.cc/learn/hydra/
+
+
+
+
+
+
+
+
+
+
+-Comment fonctionne le output son et le systeme en general.
+-hydra
