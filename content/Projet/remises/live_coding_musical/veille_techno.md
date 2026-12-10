@@ -290,6 +290,8 @@ Pour la composition de nos notes de cours ainsi que de notre atelier pédagogiqu
 - https://codeberg.org/uzu/strudel
 - https://toplap.org/
 - https://algorave.com/
+- https://livecodingbook.toplap.org/book/
+- https://toplap.org/wiki/Read_me_paper.html
 
 **Technologies complémentaires**
 
