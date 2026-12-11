@@ -27,57 +27,43 @@ details[open] summary::before {
 
 ## Objectifs pédagogiques
 
-À la fin de cet atelier, l'étudiant sera capable de :
-
 - Comprendre le fonctionnement général du live coding musical avec Strudel et du live coding visuel avec Hydra.
 
-- Utiliser la syntaxe de Strudel et la mini-notation pour créer des séquences musicales.
+- Utiliser la syntaxe de Strudel pour créer des séquences musicales et la syntaxe de Hydra pour les séquences visuelles.
 
-- Créer et modifier des patterns rythmiques à l'aide de différents échantillons sonores.
+- Créer/modifier des patterns rythmiques et visuels.
 
-- Composer des lignes de basse et des mélodies.
+- Composer des séquences musicales et des compositions visuelles.
 
 - Manipuler plusieurs patterns afin de produire des sons simultanément.
 
-- Utiliser des effets audio pour modifier le rendu sonore.
+- Utiliser des effets audio pour modifier la séquence musicale.
 
 - Utiliser Hydra pour générer des formes, des motifs et des compositions visuelles animées.
 
-- Modifier les couleurs, les formes et les mouvements à l'aide de différentes fonctions visuelles.
-
-- Combiner plusieurs sources visuelles et utiliser des effets pour créer des compositions originales.
-
-- Explorer les possibilités de réaction des visuels aux données audio.
+- Modifier les couleurs, les formes et les mouvements de la composition visuelle.
 
 - Combiner Strudel et Hydra afin de réaliser une création audiovisuelle complète.
 
-- Expérimenter, modifier et corriger du code en temps réel pour développer sa créativité.
+- Expérimenter du code en temps réel pour développer sa créativité.
 
 ## Prérequis
 
-Avant de commencer cet atelier, l'étudiant devrait :
+- Avoir des connaissances informatiques de base.
 
-- Posséder des connaissances informatiques de base.
+- Ouvrir le site Web de Strudel : https://strudel.cc/.
 
-- Être capable d'utiliser un navigateur Web.
+- Ouvrir le site Web de Hydra : https://hydra.ojack.xyz/.
 
-- Avoir accès à une connexion Internet.
+**Aucune connaissance approfondie en théorie musicale ou en programmation visuelle n'est nécessaire.** Les exercices permettront de découvrir et vous améliorer durant la création musicale et visuelle.
 
-- Connaître les notions élémentaires de programmation, notamment les instructions, les chaînes de caractères et la syntaxe.
-
-- Avoir accès au site Web de Strudel : https://strudel.cc/.
-
-- Avoir accès au site Web de Hydra : https://hydra.ojack.xyz/.
-
-**Aucune connaissance approfondie en théorie musicale ou en programmation visuelle n'est nécessaire.** Les exercices permettront de découvrir progressivement la création musicale et visuelle à l'aide du code.
-
-**Note :** Des solutions seront proposées, mais cela ne signifie pas que votre propre pratique est incorrecte. Plusieurs solutions sont possibles pour chaque exercice, puisque ceux-ci laissent place à votre imagination et à votre créativité. Les solutions présentées ici ne sont que des exemples parmi plusieurs possibilités.
+**Note :** Des solutions seront proposées après chaque exercice, mais cela ne signifie pas que votre propre pratique est incorrecte. Plusieurs solutions sont possibles pour chaque exercice, car ceux-ci laissent place à votre créativité. Les solutions présentées ici ne sont que des exemples parmi plusieurs possibilités.
 
 ## **Exercices Strudel** 
 ## Exercice 1 - Premier pattern
 
 ### Notions nécessaires
-    s() : permet de jouer des sons.
+    sound() : permet de jouer des sons.
 
     bd : grosse caisse (Bass Drum).
 
@@ -93,11 +79,10 @@ Avant de commencer cet atelier, l'étudiant devrait :
 
 ### Exemple :
 ```javascript
-s("bd ~ sd ~, hh hh hh hh")
+sound("bd, hh sd ~")
 ```
 
 ### Consignes
-Créer un pattern musical qui respecte les conditions suivantes :
 
 - Utiliser au moins trois sons différents.
 
@@ -107,7 +92,7 @@ Créer un pattern musical qui respecte les conditions suivantes :
 
 - Faire jouer les deux séquences simultanément avec une virgule.
 
-- Tester le résultat dans Strudel.
+- Tester votre résultat dans Strudel.
 
 **Objectif :** créer un premier rythme en utilisant les sons, les séquences et les silences.
 
@@ -121,7 +106,7 @@ Créer un pattern musical qui respecte les conditions suivantes :
 ### Solution exercice 1
 
 ```javascript
-s("bd ~ sd ~, hh hh hh hh")
+sound("bd ~ sd ~, hh hh bd hh")
 ```
 
 #### Explication
@@ -152,21 +137,20 @@ hh : charleston.
 
 ### Exemple :
 ```javascript
-s("bd*2, sd, hh*4")
+sound("bd*2, sd, hh*4")
 ```
 
 ### Consignes
-Créer un pattern musical qui respecte les conditions suivantes :
 
 - Utiliser au moins trois sons différents.
 
-- Réutiliser la virgule , pour jouer deux séquences simultanément.
+- Utiliser la virgule , pour jouer deux séquences simultanément.
 
 - Utiliser * sur au moins deux sons différents.
 
 - Utiliser deux valeurs de répétition différentes (ex. *2 et *4).
 
-- Tester le résultat dans Strudel.
+- Tester votre résultat dans Strudel.
 
 **Objectif :** apprendre à répéter des sons et à varier leur vitesse pour créer un rythme plus dynamique.
 
@@ -180,7 +164,7 @@ Créer un pattern musical qui respecte les conditions suivantes :
 ### Solution exercice 2
 
 ```javascript
-s("bd*2, sd*2, hh*4")
+sound("bd*2, sd*2, hh*4")
 ```
 
 #### Explication
@@ -215,7 +199,6 @@ note("c2 ~ g1 ~")
 ```
 
 ### Consignes
-Créer une ligne de basse qui respecte les conditions suivantes :
 
 - Utiliser au moins quatre notes.
 
@@ -227,7 +210,7 @@ Créer une ligne de basse qui respecte les conditions suivantes :
 
 - Tester le résultat dans Strudel.
 
-**Objectif :** créer une ligne de basse en utilisant des notes graves et des silences pour accompagner un rythme.
+**Objectif :** créer une ligne de basse en utilisant des notes graves et des silences.
 
 <details>
 <summary>
@@ -245,11 +228,11 @@ note("c2 ~ g1 ~ f2 ~ g1 ~")
 
 #### Explication
 
-Joue quatre notes graves.
+c2, g1, f2 g1 : Joue quatre notes graves.
 
-Utilise des silences entre les notes.
+~ : Utilise des silences entre les notes.
 
-Utilise le son de basse acoustique.
+gm_acoustic_bass : Utilise le son de basse acoustique.
 
 </div>
 </details>
@@ -260,9 +243,9 @@ Utilise le son de basse acoustique.
 ### Notions nécessaires
     .lpf() : permet d'appliquer un filtre passe-bas.
 
-    200 : donne un son plus sourd.
+    200 : produit un son plus sourd.
 
-    800 : laisse passer davantage de fréquences aiguës.
+    800 : produit un son plus aiguës.
 
     .sound() : permet de choisir le son utilisé.
 
@@ -270,13 +253,12 @@ Utilise le son de basse acoustique.
 
 ### Exemple :
 ```javascript
-note("c3 e3 g3 e3")
+note("e3 e3")
 .sound("sawtooth")
-.lpf(800)
+.lpf(200)
 ```
 
 ### Consignes
-Modifier le pattern musical pour respecter les conditions suivantes :
 
 - Utiliser au moins quatre notes différentes.
 
@@ -285,8 +267,6 @@ Modifier le pattern musical pour respecter les conditions suivantes :
 - Ajouter un filtre passe-bas avec .lpf().
 
 - Tester au moins deux valeurs différentes pour le filtre (ex. 200 et 800).
-
-- Écouter et comparer les différences entre les deux résultats.
 
 **Objectif :** découvrir les effets sonores et comprendre comment un filtre peut modifier le son d'un pattern musical.
 
@@ -307,7 +287,7 @@ note("c3 e3 g3 e3")
 
 #### Explication
 
-Pour comparer l'effet du filtre, essaie ensuite de remplacer 800 par 200.
+.lpf() : permet d'appliquer un filtre aux notes.
 
 </div>
 </details>
@@ -318,32 +298,27 @@ Pour comparer l'effet du filtre, essaie ensuite de remplacer 800 par 200.
 ### Notions nécessaires
     .room() : permet d'ajouter de la réverbération.
 
-    0 : aucun effet de réverbération.
+    0 : aucune réverbération.
 
-    0.5 : réverbération modérée.
+    0.5 : réverbération moyenne.
 
-    1 : réverbération plus prononcée.
+    1 : réverbération forte.
 
     .delay() : permet d'ajouter un effet d'écho.
 
 ### Exemple :
 ```javascript
-s("bd sd hh*4")
+sound("bd hh")
 .room(0.5)
 ```
 
 ### Consignes
-Modifier le pattern musical pour respecter les conditions suivantes :
 
-- Utiliser au moins trois sons différents.
+- Utiliser au moins deux sons différents.
 
 - Ajouter un effet de réverbération avec .room().
 
-- Tester au moins deux valeurs différentes pour .room().
-
 - Ajouter un effet d'écho avec .delay().
-
-- Écouter et comparer les différences entre les résultats.
 
 **Objectif :** apprendre à utiliser la réverbération et l'écho pour donner plus de profondeur à un pattern musical.
 
@@ -357,16 +332,16 @@ Modifier le pattern musical pour respecter les conditions suivantes :
 ## Solution exercice 5
 
 ```javascript
-s("bd sd hh*4")
+sound("bd sd hh*4")
 .room(0.5)
 .delay(0.25)
 ```
 
 #### Explication
 
-.room(0.5) ajoute de la réverbération.
+.room(0.5) : ajoute de la réverbération.
 
-.delay(0.25) ajoute un effet d'écho.
+.delay(0.25) : ajoute un effet d'écho.
 
 </div>
 </details>
@@ -385,11 +360,11 @@ s("bd sd hh*4")
 
     .gain() : permet de modifier le volume d'un son.
 
+    ~ : représente un silence.
+
     , : permet de jouer plusieurs séquences simultanément.
 
     * : permet de répéter un son plusieurs fois.
-
-    ~ : représente un silence.
 
     .room() : ajoute de la réverbération.
 
@@ -397,14 +372,13 @@ s("bd sd hh*4")
 
 ## Exemple :
 ```javascript
-s("bd ~ bd ~, sd ~ sd ~, hh*4")
+sound("bd ~ bd ~, sd ~ sd ~, hh*4")
 .pan("0 0.5 1")
 .gain(0.8)
 .room(0.3)
 ```
 
 ## Consignes
-Créer un pattern musical qui respecte les conditions suivantes :
 
 - Utiliser au moins quatre sons différents.
 
@@ -422,17 +396,13 @@ Créer un pattern musical qui respecte les conditions suivantes :
 
 - Placer au moins un son à droite (1).
 
-- Utiliser .gain() pour modifier le volume d'au moins deux séquences.
+- Utiliser .gain() pour modifier le volume d'au moins une séquence.
 
 - Ajouter un effet .room() pour donner de la profondeur au rythme.
 
 - Ajouter un effet .delay() sur une séquence pour créer un effet d'écho.
 
-- Tester différentes valeurs de volume, de panoramique et d'effets.
-
 - S'assurer que les différentes séquences fonctionnent bien ensemble.
-
-- Tester et ajuster le résultat dans Strudel.
 
 **Objectif :** créer un pattern musical complet et équilibré en combinant plusieurs séquences, le panoramique stéréo, le contrôle du volume et différents effets sonores.
 
@@ -447,22 +417,22 @@ Créer un pattern musical qui respecte les conditions suivantes :
 
 ```javascript
 stack(
-  s("bd ~ bd ~")
+  sound("bd ~ bd ~")
     .pan(0.5)
     .gain(1)
     .room(0.2),
 
-  s("sd ~ sd ~")
+  sound("sd ~ sd ~")
     .pan(1)
     .gain(0.7)
     .delay(0.25),
 
-  s("hh*4")
+  sound("hh*4")
     .pan(0)
     .gain(0.4)
     .room(0.3),
 
-  s("oh*2 ~")
+  sound("oh*2 ~")
     .pan(0.5)
     .gain(0.5)
     .delay(0.3)
@@ -471,13 +441,13 @@ stack(
 
 #### Explication
 
-Première séquence : la grosse caisse (bd) joue au centre avec un volume normal et une légère réverbération.
+Première séquence : la grosse caisse (bd) joue au centre avec un volume normal avec une légère réverbération.
 
-Deuxième séquence : la caisse claire (sd) est placée à droite avec un volume réduit et un effet d'écho.
+Deuxième séquence : la caisse claire (sd) est placée à droite avec un volume réduit avec un effet d'écho.
 
 Troisième séquence : le charleston (hh) joue quatre fois et est placé à gauche avec un volume plus faible.
 
-Quatrième séquence : le charleston ouvert (oh) est répété deux fois, placé au centre et accompagné d'un effet d'écho.
+Quatrième séquence : le charleston ouvert (oh) est répété deux fois, placé au centre et est accompagné d'un effet d'écho.
 
 </div>
 </details>
@@ -489,11 +459,9 @@ Quatrième séquence : le charleston ouvert (oh) est répété deux fois, placé
 ### Notions nécessaires
     osc() : génère un motif visuel composé d'ondes.
 
-    .out() : affiche le résultat visuel à l'écran.
-
     .color() : permet de modifier les couleurs.
 
-    render() : permet de choisir la sortie visuelle à afficher.
+    .out() : affiche le résultat à l'écran.
 
 ### Exemple :
 ```javascript
@@ -503,15 +471,10 @@ osc(10, 0.1, 1)
 ```
 
 ### Consignes
-Créer une composition visuelle qui respecte les conditions suivantes :
 
 - Utiliser osc() pour générer un motif.
 
-- Modifier la fréquence du motif.
-
 - Utiliser .color() pour changer les couleurs.
-
-- Tester différentes valeurs pour observer les changements.
 
 - Afficher le résultat avec .out().
 
@@ -567,19 +530,14 @@ shape(5, 0.4, 0.01)
 ```
 
 ### Consignes
-Créer une composition visuelle qui respecte les conditions suivantes :
 
 - Utiliser shape() pour créer une forme géométrique.
 
-- Modifier le nombre de côtés de la forme.
+- Utiliser .rotate() pour choisir son orientation.
 
-- Utiliser .rotate() pour modifier son orientation.
-
-- Utiliser .scale() pour changer sa taille.
+- Utiliser .scale() pour choisir sa taille.
 
 - Choisir une couleur avec .color().
-
-- Tester différentes valeurs pour créer plusieurs résultats visuels.
 
 **Objectif :** apprendre à transformer des formes géométriques et à créer des compositions colorées.
 
@@ -651,7 +609,6 @@ osc(10, 0.1, 1)
 ```
 
 ### Consignes
-Créer une composition visuelle qui respecte les conditions suivantes :
 
 - Utiliser au moins deux sources visuelles différentes.
 
@@ -663,13 +620,11 @@ Créer une composition visuelle qui respecte les conditions suivantes :
 
 - Utiliser .modulate() pour déformer une source.
 
-- Modifier les couleurs avec .color().
+- Utiliser .color() pour ajouter une couleur.
 
 - Ajouter une rotation avec .rotate().
 
 - Modifier la taille d'au moins une source avec .scale().
-
-- Tester différentes valeurs pour obtenir un résultat original.
 
 - Afficher la composition finale avec .out().
 
@@ -720,7 +675,7 @@ shape(6, 0.4, 0.01) : crée une forme géométrique à six côtés.
 
 ## **Exercice récapitulatif**
 
-### Consignes supplémentaires
+### Informations supplémentaires
 Pour faire fonctionner Strudel et Hydra dans le même éditeur :
 
 Commencez par initialiser Hydra en ajoutant cette ligne au début de votre code :
@@ -743,7 +698,7 @@ Exécutez le code afin de faire fonctionner les deux en même temps.
 ### Notions nécessaires
 
 #### Strudel :
-    s() : permet de jouer des sons.
+    sound() : permet de jouer des sons.
 
     note() : permet de jouer des notes musicales.
 
@@ -778,7 +733,7 @@ Exécutez le code afin de faire fonctionner les deux en même temps.
 
 #### Code Strudel :
 ```javascript
-s("bd*2, sd, hh*4")
+sound("bd*2, sd, hh*4")
   .room(0.3)
   .gain(0.8)
 ```
@@ -795,9 +750,8 @@ osc(10, 0.1, 1)
 ```
 
 ### Consignes
-Créer une expérience audiovisuelle qui respecte les conditions suivantes :
 
-- Partie musicale (Strudel) :
+Partie musicale (Strudel) :
 
 - Créer un rythme contenant au moins trois sons différents.
 
@@ -805,17 +759,17 @@ Créer une expérience audiovisuelle qui respecte les conditions suivantes :
 
 - Ajouter des répétitions et des silences.
 
-- Utiliser au moins un effet sonore, comme .room() ou .delay().
+- Utiliser au moins un effet sonore (ex : .room() ou .delay()).
 
 - Ajuster le volume avec .gain().
 
-- Partie visuelle (Hydra) :
+Partie visuelle (Hydra) :
 
 - Utiliser au moins deux sources visuelles différentes.
 
 - Modifier les couleurs et les formes.
 
-- Ajouter au moins une transformation, comme .rotate() ou .scale().
+- Ajouter au moins une transformation (ex : .rotate() ou .scale()).
 
 - Utiliser .blend() ou .modulate() pour combiner ou déformer les visuels.
 
@@ -835,7 +789,7 @@ Créer une expérience audiovisuelle qui respecte les conditions suivantes :
 ### Code Strudel
 
 ```javascript
-s("bd*2 ~ sd ~, hh*4, oh*2 ~")
+sound("bd*2 ~ sd ~, hh*4, oh*2 ~")
   .room(0.4)
   .delay(0.2)
   .gain(0.8)
@@ -857,7 +811,7 @@ oh*2 : répète le charleston ouvert deux fois.
 
 .delay(0.2) : ajoute un effet d'écho.
 
-.gain(0.8) : réduit légèrement le volume.
+.gain(0.8) : réduit le volume.
 
 ### Code Hydra
 
