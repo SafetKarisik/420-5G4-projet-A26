@@ -124,6 +124,27 @@ Nous allons maintenant nous intéresser au fonctionnement interne de Strudel afi
 
 ### 2.1. Vue d'ensemble de l'architecture
 
+Strudel possède une architecture modulaire, c'est-à-dire que son fonctionnement repose sur plusieurs composants logiciels ayant chacun une responsabilité différente. Cette approche permet notamment de réutiliser certaines parties de Strudel dans d'autres applications JavaScript.
+
+L'interface principale de Strudel, le REPL, utilise la bibliothèque CodeMirror comme éditeur de code. Lorsque l'utilisateur évalue son code, plusieurs opérations sont effectuées afin de transformer les instructions en événements musicaux.
+
+Selon l'article scientifique *Strudel: Live Coding Patterns on the Web* de Felix Roos et Alex McLean, le fonctionnement du REPL peut être divisé en trois grandes étapes :
+
+![Flux de contrôle du REPL de Strudel](/420-5G4/images/strudel-flux-repl-fr.png)
+
+*Figure 1 — Flux de contrôle du REPL de Strudel.
+Adaptation française de Roos et McLean (2023), p. 5.*
+
+1. **Transpilation et évaluation du code :** lorsque l'utilisateur évalue son code, celui-ci est transpilé, puis exécuté afin de créer une instance de `Pattern`.
+2. **Planification des événements :** pendant l'exécution du programme, le Scheduler interroge le pattern actif à intervalles réguliers afin de déterminer les événements à venir. Ces événements sont appelés `Haps` dans Strudel.
+3. **Déclenchement des événements :** les événements générés sont transmis à la sortie sélectionnée à l'aide de la fonction `onTrigger()`.
+
+Par défaut, Strudel utilise SuperDough comme moteur sonore. Celui-ci permet de jouer des échantillons sonores, de générer des sons à l'aide de synthétiseurs et d'appliquer différents effets audio en utilisant la Web Audio API du navigateur.
+
+L'architecture de Strudel ne se limite toutefois pas à la production de sons dans le navigateur. Il est également possible de transmettre les événements vers d'autres sorties, notamment à l'aide des protocoles MIDI et OSC.
+
+Nous allons maintenant approfondir le fonctionnement de chacun de ces composants afin de mieux comprendre le processus de transformation du code en signal audio.
+
 ### 2.2. Transpilation et évaluation du code
 
 ### 2.3. Représentation interne des patterns
