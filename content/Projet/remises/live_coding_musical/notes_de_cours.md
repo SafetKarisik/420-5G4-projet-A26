@@ -147,7 +147,63 @@ Nous allons maintenant approfondir le fonctionnement de chacun de ces composants
 
 ### 2.2. Transpilation et évaluation du code
 
+Lorsque l'utilisateur écrit du code dans le REPL de Strudel, celui-ci n'est pas nécessairement directement interprétable par le moteur JavaScript du navigateur. En effet, Strudel utilise une syntaxe particulière appelée *mini-notation*, héritée de TidalCycles, permettant de représenter des patterns musicaux de manière concise. Une étape de transpilation est donc nécessaire afin de transformer certaines parties du code saisi par l'utilisateur en instructions JavaScript pouvant être exécutées.
+
+Pour effectuer cette opération, Strudel utilise la bibliothèque Acorn, un analyseur syntaxique JavaScript permettant de représenter le code sous la forme d'un arbre syntaxique abstrait (AST, ou *Abstract Syntax Tree*). Strudel parcourt ensuite cet arbre afin de repérer les chaînes de caractères délimitées par des guillemets doubles et de les remplacer par des appels à la fonction `mini()`. La bibliothèque Escodegen permet ensuite de générer du code JavaScript à partir de l'arbre syntaxique modifié.
+
+Prenons par exemple l'expression suivante :
+
+```javascript
+"c3 [e3 g3]*2"
+```
+
+Celle-ci sera transformée en une instruction semblable à celle-ci :
+
+```javascript
+mini("c3 [e3 g3]*2")
+```
+
+La fonction `mini()` utilise à son tour un analyseur syntaxique généré à l'aide de la bibliothèque Peggy. Celui-ci permet d'interpréter les différents symboles de la mini-notation et de les convertir en une structure à partir de laquelle Strudel construit un pattern. Dans notre exemple, les crochets permettent de regrouper les notes `e3` et `g3`, tandis que le symbole `*2` permet d'accélérer cette sous-séquence par un facteur de deux.
+
+Une fois le code évalué, Strudel obtient une instance de `Pattern` qui pourra être interrogée par le Scheduler afin de déterminer les événements musicaux à déclencher. À cette étape, aucun signal audio n'a encore été généré par le pattern lui-même.
+
+**Pour en apprendre davantage :**
+
+- [Strudel: Live Coding Patterns on the Web — Roos et McLean (2023), section 7.1](https://zenodo.org/records/7842142)
+- [Documentation officielle de Peggy](https://peggyjs.org/)
+
 ### 2.3. Représentation interne des patterns
+
+Contrairement à ce que l'on pourrait penser, un pattern dans Strudel n'est pas simplement représenté par un tableau de notes ou de sons à jouer. Strudel repose plutôt sur une approche de programmation fonctionnelle, dans laquelle un pattern contient une fonction permettant de déterminer les événements musicaux présents dans un intervalle temporel donné.
+
+Dans le code source de Strudel, cette représentation est définie par la classe `Pattern`. Son constructeur reçoit notamment une fonction `query`, qui prend en paramètre un objet `State` contenant un intervalle temporel et des paramètres de contrôle. Il est possible d'interroger un pattern sur un intervalle précis à l'aide de la méthode `queryArc()`.
+
+Prenons par exemple le pattern suivant :
+
+```javascript
+const pattern = s("bd sd hh sd");
+
+pattern.queryArc(0, 1);
+```
+
+Cette instruction permet de récupérer les quatre événements musicaux présents dans le premier cycle. Ces événements sont représentés par des instances de la classe `Hap`, qui contiennent entre autres les propriétés suivantes :
+
+- `whole` : l'intervalle temporel complet de l'événement discret.
+- `part` : la portion de l'événement comprise dans l'intervalle interrogé.
+- `value` : la valeur associée à l'événement, par exemple les paramètres d'un son.
+- `context` : les métadonnées associées à l'événement, telles que sa position dans le code source.
+
+Afin de représenter les subdivisions temporelles avec précision, Strudel utilise la bibliothèque Fraction.js. Les intervalles temporels sont représentés par la classe `TimeSpan`, dont les bornes sont stockées sous forme de nombres rationnels. Cette approche permet notamment de représenter une subdivision de 1/3 de cycle sans devoir utiliser une approximation décimale.
+
+L'approche fonctionnelle de Strudel permet également de transformer un pattern en créant un nouveau pattern à partir de sa fonction d'interrogation. Par exemple, une transformation temporelle peut être effectuée en modifiant l'intervalle interrogé plutôt qu'en déplaçant individuellement les événements d'une séquence.
+
+Cette architecture permet donc de représenter des patterns pouvant se répéter indéfiniment sans avoir à générer et à stocker à l'avance l'ensemble des événements musicaux. Ceux-ci sont plutôt calculés au moment où le Scheduler interroge le pattern actif.
+
+**Pour en apprendre davantage :**
+
+- [Strudel: Live Coding Patterns on the Web — Roos et McLean (2023), section 3](https://zenodo.org/records/7842142)
+- [Code source de Strudel — Package Pattern](https://codeberg.org/uzu/strudel/src/commit/263ce7c61d/packages/pattern)
+- [Documentation officielle de Fraction.js](https://github.com/infusion/Fraction.js)
 
 ### 2.4. Gestion temporelle et Scheduler
 
@@ -158,30 +214,13 @@ Nous allons maintenant approfondir le fonctionnement de chacun de ces composants
 ## 3. Syntaxe et manipulation des patterns
 
 ### 3.1. La mini-notation
-
-### 3.2. Les cycles et le tempo
-
-### 3.3. Les échantillons sonores et les synthétiseurs
-
-### 3.4. Les notes et les mélodies
-
-### 3.5. Les fonctions de manipulation des patterns
-
-### 3.6. Les effets sonores
-
-### 3.7. La superposition de patterns
+### 3.2. Les principales fonctions de Strudel
+### 3.3. Ressources pour approfondir
 
 ## 4. Intégration audiovisuelle avec Hydra
 
-### 4.1. Présentation de Hydra
-
-### 4.2. Fonctionnement technique
-
-### 4.3. Génération et manipulation des visuels
-
-### 4.4. Intégration de Hydra dans Strudel
-
-### 4.5. Synchronisation des visuels avec l'audio
+### 4.1. Présentation et fonctionnement technique
+### 4.2. Intégration et synchronisation avec Strudel
 
 ## 5. Avantages et limites
 
