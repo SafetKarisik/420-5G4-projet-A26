@@ -137,7 +137,9 @@ Adaptation française de Roos et McLean (2023), p. 5.*
 
 1. **Transpilation et évaluation du code :** lorsque l'utilisateur évalue son code, celui-ci est transpilé, puis exécuté afin de créer une instance de `Pattern`.
 2. **Planification des événements :** pendant l'exécution du programme, le Scheduler interroge le pattern actif à intervalles réguliers afin de déterminer les événements à venir. Ces événements sont appelés `Haps` dans Strudel.
-3. **Déclenchement des événements :** les événements générés sont transmis à la sortie sélectionnée à l'aide de la fonction `onTrigger()`.
+3. **Planification du déclenchement des événements :**
+les événements générés sont transmis à la sortiesélectionnée à l'aide de la fonction `onSchedule()`,
+qui reçoit notamment l'événement et son temps deplanification.
 
 Par défaut, Strudel utilise SuperDough comme moteur sonore. Celui-ci permet de jouer des échantillons sonores, de générer des sons à l'aide de synthétiseurs et d'appliquer différents effets audio en utilisant la Web Audio API du navigateur.
 
@@ -207,9 +209,200 @@ Cette architecture permet donc de représenter des patterns pouvant se répéter
 
 ### 2.4. Gestion temporelle et Scheduler
 
+Une fois le pattern obtenu à la suite de l'évaluation du code, celui-ci est transmis au Scheduler. Ce composant est responsable de déterminer les événements musicaux à venir et de planifier leur déclenchement au moment approprié.
+
+Strudel possède deux implémentations du Scheduler : `Cyclist`, destiné à une seule instance de Strudel, et `NeoCyclist`, permettant la synchronisation entre plusieurs instances à l'aide d'un Shared Worker. Nous nous concentrerons principalement sur le fonctionnement de `Cyclist`.
+
+Le Scheduler interroge régulièrement le pattern actif à l'aide de la méthode `queryArc()`. Les événements obtenus sont ensuite filtrés, notamment à l'aide de la méthode `hasOnset()`, afin d'éviter de déclencher plusieurs fois un événement ayant déjà commencé.
+
+Pour assurer une lecture fluide, Strudel utilise un mécanisme de planification anticipée appelé *lookahead*. Celui-ci permet de compenser les irrégularités des minuteries JavaScript, telles que `setInterval()`. Dans le fichier `zyklus.mjs`, l'horloge utilise par défaut des fenêtres de planification de 50 millisecondes, un intervalle de rappel de 100 millisecondes et une marge supplémentaire de 100 millisecondes. Les événements peuvent ainsi être calculés à l'avance plutôt qu'au moment exact où ils doivent être joués.
+
+Le Scheduler doit également convertir les positions temporelles des événements, exprimées en cycles, en secondes. Cette conversion dépend du tempo, exprimé en cycles par seconde (CPS).
+
+Prenons par exemple le pattern suivant :
+
+```javascript
+setcps(0.5)
+s("bd sd hh sd")
+```
+
+À un tempo de 0,5 CPS, un cycle dure deux secondes. Puisque ce pattern contient quatre événements répartis uniformément dans un cycle, ceux-ci sont espacés de 0,5 seconde.
+
+Lorsqu'un changement de tempo survient, le Scheduler établit un nouveau point de référence temporel afin de recalculer les instants de déclenchement des événements suivants.
+
+La représentation fonctionnelle des patterns permet également de remplacer le pattern actif pendant l'exécution sans redémarrer l'horloge. Cette caractéristique est particulièrement importante dans le contexte du live coding musical.
+
+Finalement, chaque événement à planifier est transmis au mécanisme de sortie à l'aide de la fonction `onSchedule()` :
+
+```javascript
+onSchedule(hap, time, cps);
+```
+
+Le Scheduler ne produit donc pas directement de signal audio. Il détermine plutôt quels événements doivent être joués et à quel moment. La production du signal audio est ensuite confiée au moteur sonore, SuperDough dans le cas de la sortie audio par défaut de Strudel.
+
+**Pour en apprendre davantage :**
+
+- [Strudel: Live Coding Patterns on the Web — Roos et McLean (2023), section 7.2](https://zenodo.org/records/7842142)
+- [Code source de Strudel — Cyclist](https://codeberg.org/uzu/strudel/src/branch/main/packages/core/cyclist.mjs)
+- [Code source de Strudel — Zyklus](https://codeberg.org/uzu/strudel/src/branch/main/packages/core/zyklus.mjs)
+- [Code source de Strudel — REPL](https://codeberg.org/uzu/strudel/src/branch/main/packages/core/repl.mjs)
+
 ### 2.5. SuperDough
 
+SuperDough est une bibliothèque JavaScript de synthèse sonore et de lecture d'échantillons utilisant la Web Audio API. Elle constitue le moteur sonore utilisé par défaut dans Strudel, mais peut également être utilisée indépendamment dans d'autres applications JavaScript.
+
+La communication entre le Scheduler et SuperDough est assurée par le package `@strudel/webaudio`. Celui-ci récupère les paramètres sonores de chaque événement, convertit sa durée en secondes et appelle la fonction principale de SuperDough :
+
+```javascript
+superdough(value, t, hapDuration, cps, cycle);
+```
+
+Cette fonction reçoit les paramètres sonores de l'événement, son instant de déclenchement, sa durée, le tempo ainsi que sa position dans le temps musical.
+
+SuperDough possède un registre nommé `soundMap`, dans lequel sont enregistrées les différentes sources sonores disponibles. En fonction du son demandé, le moteur récupère la fonction de déclenchement correspondante. Deux principales méthodes de production sonore sont utilisées : la lecture d'échantillons et la synthèse sonore.
+
+#### Lecture d'échantillons sonores
+
+Un échantillon sonore (*sample*) est un enregistrement audio pouvant être réutilisé dans une composition musicale.
+
+Lorsqu'un échantillon est demandé, SuperDough télécharge le fichier audio à l'aide de `fetch()`, récupère ses données binaires sous forme d'`ArrayBuffer`, puis les décode à l'aide de la méthode `decodeAudioData()` de la Web Audio API.
+
+Les données audio décodées sont conservées en mémoire dans un `AudioBuffer`. SuperDough utilise également un système de mise en cache afin d'éviter de télécharger et de décoder plusieurs fois un même fichier.
+
+Un `AudioBufferSourceNode` est ensuite créé afin de planifier la lecture de l'échantillon. Il est notamment possible de modifier sa vitesse de lecture, de l'inverser ou de sélectionner une portion du fichier audio.
+
+```javascript
+s("bd sd hh sd").speed(2)
+```
+
+Dans cet exemple, les échantillons sont joués à deux fois leur vitesse normale.
+
+#### Synthèse sonore
+
+Contrairement à la lecture d'échantillons, la synthèse sonore consiste à générer un signal audio plutôt qu'à utiliser un enregistrement existant.
+
+SuperDough utilise notamment des oscillateurs permettant de générer différentes formes d'ondes :
+
+- `sine` : onde sinusoïdale.
+- `triangle` : onde triangulaire.
+- `square` : onde carrée.
+- `sawtooth` : onde en dents de scie.
+
+La forme d'onde influence le timbre du son, tandis que sa fréquence détermine sa hauteur.
+
+```javascript
+note("c3 e3 g3").s("sawtooth")
+```
+
+SuperDough permet également de créer des formes d'ondes personnalisées en combinant différentes composantes harmoniques.
+
+#### Enveloppes et effets audio
+
+Les échantillons et les synthétiseurs peuvent être modifiés à l'aide d'une enveloppe ADSR, qui contrôle l'évolution de leur amplitude dans le temps :
+
+- **Attack** : durée de la montée initiale de l'amplitude.
+- **Decay** : durée de la diminution vers le niveau de maintien.
+- **Sustain** : niveau d'amplitude maintenu.
+- **Release** : durée de la diminution progressive jusqu'au silence.
+
+SuperDough permet aussi d'appliquer différents traitements au signal audio, notamment des filtres fréquentiels, de la distorsion, du délai et de la réverbération.
+
+```javascript
+note("c3 e3 g3")
+  .s("sawtooth")
+  .lpf(800)
+  .room(0.4)
+```
+
+En fonction des paramètres de chaque événement, SuperDough construit dynamiquement un graphe composé de différents nœuds audio. Ces nœuds sont connectés entre eux afin de générer, de modifier et d'acheminer le signal vers la sortie audio.
+
+Ce mécanisme repose sur la Web Audio API du navigateur, dont nous approfondirons le fonctionnement dans la section suivante.
+
+**Pour en apprendre davantage :**
+
+- [Documentation de SuperDough](https://www.npmjs.com/package/superdough)
+- [Code source de Strudel — WebAudio](https://codeberg.org/uzu/strudel/src/branch/main/packages/webaudio/webaudio.mjs)
+- [Code source de SuperDough — Moteur sonore](https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough/superdough.mjs)
+- [Code source de SuperDough — Sampler](https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough/sampler.mjs)
+- [Code source de SuperDough — Synthétiseurs](https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough/synth.mjs)
+
 ### 2.6. Web Audio API
+
+La Web Audio API est une interface de programmation native des navigateurs Web permettant de générer, de manipuler et de reproduire des signaux audio à l'aide de JavaScript. Contrairement à l'élément HTML `<audio>`, principalement destiné à la lecture de fichiers audio, cette API offre un contrôle plus approfondi sur la génération et le traitement des sons.
+
+#### Le contexte audio
+
+Le fonctionnement de la Web Audio API repose sur un objet `AudioContext`, qui représente l'environnement dans lequel les opérations audio sont effectuées.
+
+Dans SuperDough, le fichier `audioContext.mjs` centralise la gestion de ce contexte. Celui-ci est créé lorsqu'il est nécessaire, puis réutilisé par les différents composants du moteur sonore.
+
+L'`AudioContext` possède également une propriété `currentTime`, qui représente le temps écoulé sur l'horloge audio en secondes. Strudel utilise cette propriété comme référence temporelle pour planifier le déclenchement des événements musicaux.
+
+#### Le graphe audio
+
+La Web Audio API repose sur une architecture modulaire dans laquelle les opérations audio sont représentées par des objets de type `AudioNode`. Ces objets sont connectés entre eux afin de former un graphe audio.
+
+On retrouve notamment les types de nœuds suivants :
+
+| Type de nœud | Responsabilité |
+|---|---|
+| `OscillatorNode` | Génération d'un signal périodique. |
+| `AudioBufferSourceNode` | Lecture d'un échantillon sonore. |
+| `GainNode` | Modification de l'amplitude du signal. |
+| `BiquadFilterNode` | Filtrage des fréquences. |
+| `StereoPannerNode` | Positionnement stéréo du signal. |
+| `DelayNode` | Retardement du signal. |
+| `ConvolverNode` | Traitement par convolution, notamment pour la réverbération. |
+| `AudioDestinationNode` | Destination finale du signal audio. |
+
+Les nœuds sont reliés à l'aide de la méthode `connect()`. Certains de leurs paramètres sont représentés par des objets `AudioParam`, qui permettent de modifier une valeur ou de planifier son évolution dans le temps. Ce mécanisme est notamment utilisé pour appliquer les enveloppes ADSR présentées précédemment.
+
+Prenons un exemple de génération sonore en JavaScript natif, sans utiliser Strudel ni SuperDough :
+
+```javascript
+const ac = new AudioContext();
+await ac.resume();
+
+const oscillator = ac.createOscillator();
+const gain = ac.createGain();
+
+oscillator.type = "sine";
+oscillator.frequency.value = 440;
+gain.gain.value = 0.1;
+
+oscillator.connect(gain);
+gain.connect(ac.destination);
+
+const t = ac.currentTime;
+oscillator.start(t);
+oscillator.stop(t + 1);
+```
+
+Ce programme génère une onde sinusoïdale de 440 Hz pendant une seconde. Le signal traverse un nœud de gain avant d'être transmis à la destination audio.
+
+Il est important de noter que les navigateurs imposent généralement des restrictions concernant la lecture automatique de sons. Cet exemple devrait donc être exécuté à la suite d'une interaction de l'utilisateur, comme un clic sur un bouton.
+
+#### Gestion des ressources et performances
+
+Puisqu'une composition musicale peut générer un grand nombre d'événements, SuperDough utilise le patron de conception *Object Pool* afin de réutiliser certains nœuds audio.
+
+Lorsqu'un nœud n'est plus utilisé, il peut être déconnecté et placé dans un réservoir. Lorsqu'un nouveau nœud du même type est nécessaire, SuperDough tente de récupérer un objet existant avant d'en créer un nouveau.
+
+Certains nœuds, notamment les oscillateurs et les sources d'échantillons, ne peuvent toutefois pas être redémarrés et sont exclus de ce mécanisme de réutilisation.
+
+SuperDough utilise également des références faibles (`WeakRef`) afin de permettre au ramasse-miettes de libérer les objets qui ne possèdent plus de références fortes.
+
+La Web Audio API permet aussi d'effectuer des traitements audio personnalisés à l'aide des `AudioWorklet` et de générer un rendu audio sans lecture en temps réel à l'aide d'un `OfflineAudioContext`. Strudel exploite notamment cette dernière fonctionnalité pour permettre l'exportation d'une composition sous forme de fichier WAV.
+
+La combinaison de Strudel, de SuperDough et de la Web Audio API permet ainsi de transformer des instructions musicales de haut niveau en signaux audio directement dans le navigateur, sans nécessiter l'installation d'un logiciel de production musicale externe.
+
+**Pour en apprendre davantage :**
+
+- [MDN — Web Audio API](https://developer.mozilla.org/fr/docs/Web/API/Web_Audio_API)
+- [MDN — Using the Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API)
+- [Code source de SuperDough — AudioContext](https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough/audioContext.mjs)
+- [Code source de SuperDough — Node Pools](https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough/nodePools.mjs)
+- [Code source de Strudel — WebAudio](https://codeberg.org/uzu/strudel/src/branch/main/packages/webaudio/webaudio.mjs)
 
 ## 3. Syntaxe et manipulation des patterns
 
@@ -224,6 +417,4 @@ Cette architecture permet donc de représenter des patterns pouvant se répéter
 
 ## 5. Avantages et limites
 
-## 6. Conclusion
-
-## 7. Références
+## 6. Références
