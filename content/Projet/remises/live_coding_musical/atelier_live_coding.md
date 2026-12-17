@@ -25,6 +25,42 @@ details[open] summary::before {
 }
 </style>
 
+#hydra-canvas {
+  width: 360px !important;
+  height: 220px !important;
+  top: auto !important;
+  left: auto !important;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+}
+
+<script src="https://unpkg.com/@strudel/repl@1.3.0"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('strudel-editor').forEach((el) => {
+    const bouton = (texte, action) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = texte;
+      b.onclick = action;
+      b.style.marginRight = '10px';
+      return b;
+    };
+    el.before(
+      bouton('▶ Jouer', () => el.editor.evaluate()),
+      ' | ',
+      bouton('■ Arrêter', () => {
+  el.editor.stop();                                  // le son
+  window.clearHydra?.();                             // Hydra
+  document.getElementById('hydra-canvas')?.remove(); // la fenêtre des visuels, au cas où
+  window.a?.hide?.();                                // le graphique de a.show()
+})
+    );
+  });
+});
+</script>
+
 ## Objectifs pédagogiques
 
 - Comprendre le fonctionnement général du live coding musical avec Strudel et du live coding visuel avec Hydra.
@@ -78,9 +114,11 @@ details[open] summary::before {
     , : permet de jouer plusieurs séquences simultanément.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
 sound("bd, hh sd ~")
-```
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -105,9 +143,11 @@ sound("bd, hh sd ~")
 
 ### Solution exercice 1
 
-```javascript
+<strudel-editor>
+<!--
 sound("bd ~ sd ~, hh hh bd hh")
-```
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -136,9 +176,11 @@ hh : charleston.
     Les valeurs peuvent être différentes pour chaque son.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
 sound("bd*2, sd, hh*4")
-```
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -163,9 +205,11 @@ sound("bd*2, sd, hh*4")
 
 ### Solution exercice 2
 
-```javascript
+<strudel-editor>
+<!--
 sound("bd*2, sd*2, hh*4")
-```
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -193,10 +237,12 @@ hh*4 : répète le charleston quatre fois.
     ~ : représente un silence.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
 note("c2 ~ g1 ~")
 .sound("gm_acoustic_bass")
-```
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -221,10 +267,12 @@ note("c2 ~ g1 ~")
 
 ### Solution exercice 3
 
-```javascript
+<strudel-editor>
+<!--
 note("c2 ~ g1 ~ f2 ~ g1 ~")
 .sound("gm_acoustic_bass")
-```
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -252,11 +300,13 @@ gm_acoustic_bass : Utilise le son de basse acoustique.
     note() : permet de jouer des notes musicales.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
 note("e3 e3")
 .sound("sawtooth")
 .lpf(200)
-```
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -279,11 +329,13 @@ note("e3 e3")
 
 ### Solution exercice 4
 
-```javascript
+<strudel-editor>
+<!--
 note("c3 e3 g3 e3")
 .sound("sawtooth")
 .lpf(800)
-```
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -307,10 +359,12 @@ note("c3 e3 g3 e3")
     .delay() : permet d'ajouter un effet d'écho.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
 sound("bd hh")
 .room(0.5)
-```
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -331,11 +385,13 @@ sound("bd hh")
 
 ## Solution exercice 5
 
-```javascript
+<strudel-editor>
+<!--
 sound("bd sd hh*4")
 .room(0.5)
 .delay(0.25)
-```
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -371,12 +427,14 @@ sound("bd sd hh*4")
     .delay() : ajoute un effet d'écho.
 
 ## Exemple :
-```javascript
+<strudel-editor>
+<!--
 sound("bd ~ bd ~, sd ~ sd ~, hh*4")
 .pan("0 0.5 1")
 .gain(0.8)
 .room(0.3)
-```
+-->
+</strudel-editor>
 
 ## Consignes
 
@@ -415,29 +473,28 @@ sound("bd ~ bd ~, sd ~ sd ~, hh*4")
 
 ## Solution exercice 6
 
-```javascript
+<strudel-editor>
+<!--
 stack(
   sound("bd ~ bd ~")
     .pan(0.5)
     .gain(1)
     .room(0.2),
-
   sound("sd ~ sd ~")
     .pan(1)
     .gain(0.7)
     .delay(0.25),
-
   sound("hh*4")
     .pan(0)
     .gain(0.4)
     .room(0.3),
-
   sound("oh*2 ~")
     .pan(0.5)
     .gain(0.5)
     .delay(0.3)
 )
-```
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -464,11 +521,15 @@ Quatrième séquence : le charleston ouvert (oh) est répété deux fois, placé
     .out() : affiche le résultat à l'écran.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 osc(10, 0.1, 1)
   .color(1, 0.2, 0.5)
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -489,11 +550,15 @@ osc(10, 0.1, 1)
 
 ## Solution exercice 7
 
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 osc(20, 0.15, 1.2)
   .color(0.2, 0.5, 1)
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -521,13 +586,17 @@ osc(20, 0.15, 1.2) : génère un motif d'ondes avec une fréquence de 20.
     .out() : affiche le résultat visuel.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 shape(5, 0.4, 0.01)
   .rotate(0.5)
   .scale(1.2)
   .color(0.2, 0.8, 1)
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -550,13 +619,17 @@ shape(5, 0.4, 0.01)
 
 ## Solution exercice 8
 
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 shape(8, 0.5, 0.02)
   .rotate(0.8)
   .scale(1.5)
   .color(0.2, 0.8, 1)
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -596,7 +669,9 @@ shape(8, 0.5, 0.02) : crée une forme géométrique à huit côtés.
     .out() : affiche le résultat visuel.
 
 ### Exemple :
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 osc(10, 0.1, 1)
   .color(1, 0.2, 0.5)
   .blend(
@@ -606,7 +681,9 @@ osc(10, 0.1, 1)
   )
   .modulate(noise(3, 0.2), 0.2)
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -639,7 +716,9 @@ osc(10, 0.1, 1)
 
 ## Solution exercice 9
 
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 osc(15, 0.1, 1)
   .color(1, 0.2, 0.5)
   .blend(
@@ -649,7 +728,9 @@ osc(15, 0.1, 1)
   )
   .modulate(noise(3, 0.2), 0.3)
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -732,14 +813,18 @@ Exécutez le code afin de faire fonctionner les deux en même temps.
 ### Exemple :
 
 #### Code Strudel :
-```javascript
+<strudel-editor>
+<!--
 sound("bd*2, sd, hh*4")
   .room(0.3)
   .gain(0.8)
-```
+-->
+</strudel-editor>
 
 #### Code Hydra :
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 osc(10, 0.1, 1)
   .color(1, 0.2, 0.5)
   .modulate(
@@ -747,7 +832,9 @@ osc(10, 0.1, 1)
     () => a.fft[0] * 0.5
   )
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 ### Consignes
 
@@ -788,12 +875,14 @@ Partie visuelle (Hydra) :
 
 ### Code Strudel
 
-```javascript
+<strudel-editor>
+<!--
 sound("bd*2 ~ sd ~, hh*4, oh*2 ~")
   .room(0.4)
   .delay(0.2)
   .gain(0.8)
-```
+-->
+</strudel-editor>
 
 #### Explication
 
@@ -815,12 +904,13 @@ oh*2 : répète le charleston ouvert deux fois.
 
 ### Code Hydra
 
-```javascript
+<strudel-editor>
+<!--
+await initHydra()
 await initHydra({ detectAudio: true })
 a.setBins(4)
 a.setSmooth(0.8)
 a.show()
-
 osc(12, 0.1, 1)
   .color(1, 0.2, 0.5)
   .blend(
@@ -833,7 +923,9 @@ osc(12, 0.1, 1)
     () => a.fft[0] * 0.5
   )
   .out()
-```
+silence
+-->
+</strudel-editor>
 
 #### Explication
 
