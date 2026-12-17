@@ -413,7 +413,86 @@ La combinaison de Strudel, de SuperDough et de la Web Audio API permet ainsi de 
 ## 4. Intégration audiovisuelle avec Hydra
 
 ### 4.1. Présentation et fonctionnement technique
+
+Hydra est un environnement de live coding visuel accessible directement à partir d'un navigateur Web. Créé par Olivia Jack, ce synthétiseur vidéo libre et gratuit permet à l'utilisateur d'écrire du code et de modifier des compositions visuelles en temps réel. Il s'adresse autant aux débutants qu'aux personnes plus expérimentées.
+
+Le code de Hydra est écrit en JavaScript et les visuels sont calculés à l'aide de WebGL, une technologie permettant d'utiliser la carte graphique à partir du navigateur. Sa syntaxe s'inspire notamment des synthétiseurs modulaires analogiques. Plutôt que de relier des modules à l'aide de câbles, l'utilisateur enchaîne des fonctions afin de construire son image.
+
+Prenons par exemple l'expression suivante :
+
+```javascript
+osc(10, 0.1, 1)
+  .rotate(0.5)
+  .color(1, 0.2, 0.5)
+  .out()
+```
+
+Cette chaîne d'instructions peut être divisée en trois grandes étapes :
+
+1. **Génération d'une source :** la fonction `osc()` produit un motif composé d'ondes. D'autres sources, comme `shape()` ou `noise()`, permettent respectivement de générer des formes et du bruit.
+2. **Transformation de la source :** les fonctions `rotate()` et `color()` permettent ici de faire pivoter le motif et de modifier ses couleurs. Il est également possible de combiner plusieurs sources à l'aide de fonctions comme `blend()` ou `modulate()`.
+3. **Affichage du résultat :** la fonction `out()` envoie le résultat vers une sortie afin qu'il soit affiché à l'écran.
+
+Hydra possède également quatre tampons de sortie, nommés `o0` à `o3`, qui peuvent contenir des visuels différents et être mélangés entre eux.
+
+Nous allons maintenant nous intéresser à la manière dont Hydra peut être utilisé avec Strudel afin de réaliser une création audiovisuelle.
+
+**Pour en apprendre davantage :**
+
+- [Documentation officielle de Hydra](https://hydra.ojack.xyz/docs)
+- [Olivia Jack — Video synth basics](https://ojack.xyz/hydra-blog/docs/learning/video-synth-basics/)
+
 ### 4.2. Intégration et synchronisation avec Strudel
+
+Strudel permet à l'utilisateur d'écrire du code Hydra dans le même éditeur que sa composition musicale. Pour ce faire, il doit d'abord initialiser Hydra au début de son code :
+
+```javascript
+await initHydra()
+```
+
+Cette instruction permet de charger le moteur de Hydra et de créer dans la page un canevas (`canvas`) sur lequel les visuels seront dessinés. La musique et les images sont donc produites par deux moteurs distincts, soit SuperDough pour le son et Hydra pour les visuels.
+
+**La fonction `H()`**
+
+Afin de synchroniser les visuels avec la musique, Strudel met à la disposition de l'utilisateur la fonction `H()`. Celle-ci permet d'utiliser un pattern comme paramètre d'un visuel. Pendant l'animation, le pattern est interrogé à la position actuelle dans le cycle, et la valeur obtenue est transmise à Hydra. Ce fonctionnement rejoint le principe d'interrogation des patterns abordé à la section 2.3.
+
+Prenons par exemple le code suivant :
+
+```javascript
+await initHydra()
+
+let cotes = "3 4 5 6"
+
+shape(H(cotes), 0.4, 0.01).out()
+
+s("bd sd hh sd")
+```
+
+Dans cet exemple, le nombre de côtés de la forme change quatre fois par cycle, au même rythme que les quatre événements sonores.
+
+**La réaction au son**
+
+L'option `detectAudio` permet également de faire réagir les visuels à l'audio capté par le microphone à l'aide de `a.fft` :
+
+```javascript
+await initHydra({ detectAudio: true })
+
+osc(10, 0.1, 1)
+  .modulate(noise(3), () => a.fft[0] * 0.5)
+  .out()
+
+s("bd*4")
+```
+
+Contrairement à la fonction `H()`, qui se base sur le pattern, cette méthode dépend du son réellement perçu par le microphone. Le bruit ambiant peut donc lui aussi avoir une influence sur les visuels.
+
+**Les visualisations de Strudel**
+
+Finalement, l'option `feedStrudel` permet d'envoyer les visualisations produites par Strudel, comme un *piano roll*, vers la source `s0` de Hydra. L'utilisateur peut alors les transformer comme n'importe quelle autre image.
+
+**Pour en savoir plus :**
+
+- [Strudel — Using Hydra inside Strudel](https://strudel.cc/learn/hydra/)
 
 ## 5. Avantages et limites
 
