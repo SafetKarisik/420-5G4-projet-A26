@@ -2,6 +2,32 @@
 title: "Notes de cours"
 ---
 
+<script src="https://unpkg.com/@strudel/repl@1.3.0"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('strudel-editor').forEach((el) => {
+    const bouton = (texte, action) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = texte;
+      b.onclick = action;
+      b.style.marginRight = '10px';
+      return b;
+    };
+    el.before(
+      bouton('▶ Jouer', () => el.editor.evaluate()),
+      ' | ',
+      bouton('■ Arrêter', () => {
+  el.editor.stop();                                  // le son
+  window.clearHydra?.();                             // Hydra
+  document.getElementById('hydra-canvas')?.remove(); // la fenêtre des visuels, au cas où
+  window.a?.hide?.();                                // le graphique de a.show()
+})
+    );
+  });
+});
+</script>
+
 ## 1. Introduction au live coding musical
 
 ### 1.1. Qu'est-ce que le live coding musical ?
@@ -407,8 +433,128 @@ La combinaison de Strudel, de SuperDough et de la Web Audio API permet ainsi de 
 ## 3. Syntaxe et manipulation des patterns
 
 ### 3.1. La mini-notation
+
+La mini-notation est un langage compact, placé entre guillemets, qui permet de décrire des rythmes avec très peu de texte.
+
+| Symbole | Effet | Exemple |
+|---|---|---|
+| espace | Place les événements en séquence dans un cycle. | `"bd sd"` |
+| `~` | Ajoute un silence. | `"bd ~"` |
+| `[ ]` | Regroupe des événements dans un même espace de temps. | `"bd [hh hh]"` |
+| `,` | Joue plusieurs séquences simultanément. | `"bd sd, hh*4"` |
+| `< >` | Alterne les valeurs d'un cycle à l'autre. | `"<sd cp>"` |
+| `*` | Accélère ou répète un élément. | `"hh*4"` |
+| `/` | Ralentit un élément sur plusieurs cycles. | `"[c3 e3]/2"` |
+| `@` | Allonge la durée relative d'un événement. | `"c3@3 e3"` |
+| `!` | Duplique un événement dans la séquence. | `"bd!3 sd"` |
+| `?` | Retire aléatoirement des événements. | `"hh*8?"` |
+| `( )` | Crée un rythme euclidien. | `"bd(3,8)"` |
+
+Prenons par exemple un rythme contenant un silence et un regroupement :
+
+<strudel-editor>
+<!--
+s("bd ~ sd [hh hh]")
+-->
+</strudel-editor>
+
+La virgule et les chevrons permettent quant à eux de superposer des séquences et de les faire varier d'un cycle à l'autre :
+
+<strudel-editor>
+<!--
+s("bd <sd cp> bd sd, hh*8")
+-->
+</strudel-editor>
+
+Finalement, un rythme euclidien répartit un nombre d'événements le plus uniformément possible sur un nombre de pas. Ici, trois coups de grosse caisse sont répartis sur huit pas :
+
+<strudel-editor>
+<!--
+s("bd(3,8), hh*4")
+-->
+</strudel-editor>
+
+**Pour s'exercer :**
+
+- [Exercice 1 — Premier pattern](../atelier_live_coding/#exercice-1---premier-pattern)
+- [Exercice 2 — Création d'un rythme](../atelier_live_coding/#exercice-2---création-dun-rythme)
+
 ### 3.2. Les principales fonctions de Strudel
+
+En plus de la mini-notation, Strudel met à la disposition de l'utilisateur des fonctions qui peuvent être enchaînées à l'aide d'un point.
+
+#### Produire des sons et des notes
+
+La fonction `s()`, ou `sound()`, permet de choisir des sons, alors que `note()` permet de jouer des notes. La fonction `n()`, combinée à `scale()`, permet de choisir des notes à partir de leur position dans une gamme.
+
+<strudel-editor>
+<!--
+n("0 2 4 6").scale("C:minor").s("piano")
+-->
+</strudel-editor>
+
+#### Transformer le temps
+
+La fonction `fast()` accélère un pattern, `slow()` le ralentit et `rev()` inverse l'ordre de ses événements.
+
+<strudel-editor>
+<!--
+note("c3 e3 g3 b3").s("triangle").rev().fast(2)
+-->
+</strudel-editor>
+
+#### Superposer des patterns
+
+La fonction `stack()` permet de jouer plusieurs patterns en même temps, chacun pouvant posséder ses propres effets.
+
+<strudel-editor>
+<!--
+stack(
+  s("bd sd"),
+  s("hh*8").gain(0.4),
+  note("c2 ~ g1 ~").s("gm_acoustic_bass")
+)
+-->
+</strudel-editor>
+
+**Pour s'exercer :** 
+
+- [Exercice 3 — Création d'une basse](../atelier_live_coding/#exercice-3---création-dune-basse)
+- [Exercice 4 — Création d'une mélodie](../atelier_live_coding/#exercice-4---création-dune-mélodie)
+
+#### Ajouter des effets audio
+
+| Fonction | Effet |
+|---|---|
+| `gain()` | Modifie le volume. |
+| `lpf()` | Applique un filtre passe-bas. |
+| `room()` | Ajoute de la réverbération. |
+| `delay()` | Ajoute un écho. |
+| `pan()` | Positionne le son de gauche (0) à droite (1). |
+
+<strudel-editor>
+<!--
+note("c3 e3 g3 e3")
+  .s("sawtooth")
+  .lpf("400 2000")
+  .room(0.5)
+  .delay(0.25)
+  .gain(0.7)
+-->
+</strudel-editor>
+
+**Pour s'exercer :**
+
+- [Exercice 5 — Effets audio](../atelier_live_coding/#exercice-5---effets-audio)
+- [Exercice 6 — Composition musicale complète](../atelier_live_coding/#exercice-6---composition-musicale-complète)
+
 ### 3.3. Ressources pour approfondir
+
+- [Strudel — Mini-notation](https://strudel.cc/learn/mini-notation) : présentation complète des symboles.
+- [Strudel — First Effects](https://strudel.cc/workshop/first-effects) : introduction aux effets.
+- [Strudel — Pattern Effects](https://strudel.cc/workshop/pattern-effects) : transformations de patterns.
+- [Strudel — Audio Effects](https://strudel.cc/learn/effects) : référence des effets audio.
+- [Strudel — Workshop Recap](https://strudel.cc/workshop/recap) : aide-mémoire des notions de base.
 
 ## 4. Intégration audiovisuelle avec Hydra
 
