@@ -64,11 +64,11 @@ C'est également au sein de la communauté SuperCollider que les expressions « 
 
 **2004 — TOPLAP**
 
-En 2004, c'est la naissance de TOPLAP, une organisation dont le but est de rassembler une communauté autour du live coding. C'est lors du symposium *Changing Grammars*, organisé par Renate Wieser et Julian Rohrhuber, que l'organisation est créée. TOPLAP est un acronyme qui signifie *Temporary Organisation for the Promotion of Live Algorithm Programming*. La communauté poursuit ses échanges à travers un wiki ainsi qu'une liste de diffusion par courriel. Un manifeste est rédigé en 2004 afin d'établir les principes et la philosophie de la communauté.
+En 2004, TOPLAP est fondée afin de rassembler une communauté autour du live coding et de promouvoir cette pratique artistique. L'un des principes fondamentaux de son manifeste est de rendre le processus de création visible au public, notamment en encourageant les artistes à projeter leur code durant leurs performances.
 
-L'un des principes fondamentaux du manifeste de TOPLAP est de rendre le processus de création visible au public. Les artistes sont donc encouragés à projeter leur code durant leurs performances afin que le public puisse observer les modifications apportées au programme en temps réel. La philosophie de TOPLAP repose également sur l'idée que le code peut être utilisé comme un instrument artistique à part entière. Selon le manifeste, il n'est pas nécessaire de comprendre le code pour apprécier une performance de live coding, tout comme il n'est pas nécessaire de savoir jouer de la guitare pour apprécier la performance d'un guitariste.
+Pour en apprendre davantage sur l'organisation et sa philosophie :
 
-**Pour en apprendre davantage :**
+- [Site officiel de TOPLAP](https://toplap.org/)
 - [Manifeste officiel de TOPLAP (2004)](https://toplap.org/wiki/Read_me_paper.html)
 
 **2006-2015 — TidalCycles**
@@ -640,6 +640,47 @@ Finalement, l'option `feedStrudel` permet d'envoyer les visualisations produites
 
 - [Strudel — Using Hydra inside Strudel](https://strudel.cc/learn/hydra/)
 
-## 5. Avantages et limites
+## 5. Références
 
-## 6. Références
+### Article scientifique
+
+- [Roos, F. et McLean, A. (2023). Strudel: Live Coding Patterns on the Web](https://zenodo.org/records/7842142)
+
+### Documentation officielle de Strudel
+
+- [Site officiel et REPL de Strudel](https://strudel.cc/)
+- [Manuel technique — REPL](https://strudel.cc/technical-manual/repl/)
+- [Mini-notation](https://strudel.cc/learn/mini-notation/)
+- [Effets audio](https://strudel.cc/learn/effects/)
+- [Atelier officiel de Strudel](https://strudel.cc/workshop/getting-started/)
+- [Intégration de Hydra dans Strudel](https://strudel.cc/learn/hydra/)
+
+### Code source et bibliothèques
+
+- [Dépôt officiel de Strudel — Codeberg](https://codeberg.org/uzu/strudel)
+- [Strudel — Transpiler](https://codeberg.org/uzu/strudel/src/branch/main/packages/transpiler)
+- [Strudel — Core](https://codeberg.org/uzu/strudel/src/branch/main/packages/core)
+- [Strudel — WebAudio](https://codeberg.org/uzu/strudel/src/branch/main/packages/webaudio)
+- [SuperDough — Code source](https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough)
+- [SuperDough — Documentation NPM](https://www.npmjs.com/package/superdough)
+- [Documentation officielle de Peggy](https://peggyjs.org/)
+- [Documentation officielle de Fraction.js](https://github.com/infusion/Fraction.js)
+
+### Technologies Web
+
+- [MDN — Web Audio API](https://developer.mozilla.org/fr/docs/Web/API/Web_Audio_API)
+- [MDN — Using the Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API)
+- [Documentation officielle de Hydra](https://hydra.ojack.xyz/docs/)
+- [Olivia Jack — Video synth basics](https://ojack.xyz/hydra-blog/docs/learning/video-synth-basics/)
+
+### Histoire et communauté du live coding
+
+- [The Live Coding Book](https://livecodingbook.toplap.org/book/)
+- [TOPLAP — Site officiel](https://toplap.org/)
+- [TOPLAP — Manifeste officiel (2004)](https://toplap.org/wiki/Read_me_paper.html)
+- [Algorave — Site officiel](https://algorave.com/)
+- [TidalCycles — Site officiel](https://tidalcycles.org/)
+- [Alex McLean — Tidal History](https://tidalcycles.org/docs/around_tidal/tidal_history)
+- [SuperCollider — Site officiel](https://supercollider.github.io/)
+- [Sonic Pi — Site officiel](https://sonic-pi.net/)
+- [Raspberry Pi Foundation — Sonic Pi: a free music and computing resource](https://www.raspberrypi.org/blog/sonic-pi-free-music-and-computing-resource)

@@ -331,7 +331,7 @@ note("e3 e3")
 
 <strudel-editor>
 <!--
-note("c3 e3 g3 e3")
+note("c3 e3 g3 b3")
 .sound("sawtooth")
 .lpf(800)
 -->
